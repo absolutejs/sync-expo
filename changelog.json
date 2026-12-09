@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "changed",
+					"summary": "License: production use depends on good standing under any commercial agreement with the Licensor, and the license gains a termination clause with a 30-day cure period"
+				}
+			],
+			"date": "2026-12-09",
+			"version": "0.0.6"
+		},
+		{
+			"changes": [
+				{
 					"detail": "The `@absolutejs/sync` peer range stopped below 3. sync 3.0.0 changed no API (it only requires Elysia 2.0.0-rc.0), so the range now runs from 2.31.0 below 4.",
 					"kind": "changed",
 					"summary": "Accepts @absolutejs/sync 3"
