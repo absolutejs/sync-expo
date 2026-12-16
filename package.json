@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/sync-expo",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Expo SQLite, lifecycle, protection, and background-task adapter for @absolutejs/sync",
   "repository": {
     "type": "git",
@@ -34,14 +34,23 @@
       "types": "./dist/bridge.d.ts",
       "import": "./dist/bridge.js",
       "default": "./dist/bridge.js"
-    }
+    },
+    "./manifest": {
+      "types": "./manifest.d.mts",
+      "import": "./manifest.mjs",
+      "default": "./manifest.mjs"
+    },
+    "./manifest.json": "./manifest.json"
   },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "manifest.json",
+    "manifest.mjs",
+    "manifest.d.mts"
   ],
   "scripts": {
     "build": "rm -rf dist && bun build src/index.ts src/client.ts src/bridge.ts --outdir dist --sourcemap --target=browser --external @absolutejs/sync --external @noble/ciphers --external expo-background-task --external expo-crypto --external expo-network --external expo-secure-store --external expo-sqlite --external expo-task-manager --external react-native && tsc --project tsconfig.build.json",
@@ -89,5 +98,8 @@
     "sqlite",
     "offline",
     "mobile"
-  ]
+  ],
+  "absolutejs": {
+    "manifestContract": 2
+  }
 }

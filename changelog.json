@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Expose a contract 2 package manifest for discovery by developers, agent catalogs and Doctor."
+				}
+			],
+			"date": "2026-12-16",
+			"version": "0.0.8"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Accepts @absolutejs/sync 4: the peer range widens from >=2.31.0 <4 to >=2.31.0 <5, so an app on sync 4.0.0 installs one copy. sync 4's only breaking change is the drizzle-orm floor of @absolutejs/sync/drizzle, which this adapter does not import."
 				}

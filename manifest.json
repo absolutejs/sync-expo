@@ -1,0 +1,59 @@
+{
+  "contract": 2,
+  "identity": {
+    "name": "@absolutejs/sync-expo",
+    "category": "sync",
+    "tagline": "Synchronize Expo SQLite data with background tasks",
+    "description": "Expo SQLite, lifecycle, protection, and background-task adapter for @absolutejs/sync",
+    "docsUrl": "https://github.com/absolutejs/sync-expo"
+  },
+  "discovery": {
+    "intents": ["synchronize Expo SQLite data with background tasks"],
+    "keywords": ["sync", "expo"]
+  },
+  "integration": {
+    "mode": "code-first",
+    "description": "Import @absolutejs/sync-expo in application code. Additional entry points include ./client, ./bridge."
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "wiring": [],
+  "requires": {
+    "peers": [
+      {
+        "name": "@absolutejs/sync",
+        "range": ">=2.31.0 <5"
+      },
+      {
+        "name": "expo-background-task",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "expo-crypto",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "expo-network",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "expo-secure-store",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "expo-sqlite",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "expo-task-manager",
+        "range": ">=57 <58"
+      },
+      {
+        "name": "react-native",
+        "range": ">=0.86 <0.87"
+      }
+    ]
+  }
+}
