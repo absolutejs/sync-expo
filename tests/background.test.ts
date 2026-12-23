@@ -1,3 +1,7 @@
+import {
+  createMemorySyncLocalStore,
+  openSyncSession,
+} from "@absolutejs/sync/client";
 import { expect, test } from "bun:test";
 import {
   defineExpoSyncBackgroundTask,
@@ -33,7 +37,25 @@ test("defines, registers, runs, and unregisters one bounded Expo task", async ()
   let runs = 0;
   defineExpoSyncBackgroundTask(
     "absolute.sync",
-    async () => void (runs += 1),
+    async () => {
+      runs++;
+      const session = await openSyncSession({
+        store: createMemorySyncLocalStore(),
+        namespace: "task",
+        synthetic: true,
+        verify: () => true,
+        identity: {
+          tenant: "t",
+          actor: "a",
+          account: "c",
+          permissionRevision: "1",
+          sessionId: "s",
+        },
+        signal: new AbortController().signal,
+        readUntil: Date.now() + 30000,
+      });
+      return { session, endpoint: "offline" };
+    },
     state.value,
   );
   await expect(

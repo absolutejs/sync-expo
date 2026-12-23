@@ -5,6 +5,7 @@ import { createExpoSyncBridgeHost } from "../src";
 test("commits a typed cross-engine transaction in the native namespace", async () => {
   const store = createMemorySyncLocalStore();
   const bridge = createExpoSyncBridgeHost({
+    synthetic: true,
     createId: () => "transaction-1",
     namespace: "principal-a",
     store,
@@ -36,6 +37,7 @@ test("commits a typed cross-engine transaction in the native namespace", async (
 test("rolls back every cross-engine write when the page callback fails", async () => {
   const store = createMemorySyncLocalStore();
   const bridge = createExpoSyncBridgeHost({
+    synthetic: true,
     createId: () => "transaction-rollback",
     namespace: "principal-a",
     store,
@@ -62,6 +64,7 @@ test("rolls back every cross-engine write when the page callback fails", async (
 test("automatically rolls back an abandoned WebView transaction", async () => {
   const store = createMemorySyncLocalStore();
   const bridge = createExpoSyncBridgeHost({
+    synthetic: true,
     createId: () => "transaction-timeout",
     namespace: "principal-a",
     store,
@@ -92,6 +95,7 @@ test("automatically rolls back an abandoned WebView transaction", async () => {
 test("never accepts a namespace from WebView-controlled params", async () => {
   const store = createMemorySyncLocalStore();
   const bridge = createExpoSyncBridgeHost({
+    synthetic: true,
     createId: () => "transaction-fixed",
     namespace: "principal-a",
     store,
@@ -126,4 +130,13 @@ test("never accepts a namespace from WebView-controlled params", async () => {
       transaction.listMutations(),
     ),
   ).resolves.toHaveLength(1);
+});
+
+test("page transactions require explicit fixture wiring", () => {
+  expect(() =>
+    createExpoSyncBridgeHost({
+      store: createMemorySyncLocalStore(),
+      namespace: "device",
+    } as never),
+  ).toThrow("synthetic");
 });

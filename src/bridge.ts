@@ -6,6 +6,7 @@ import type {
   SyncLocalTransaction,
 } from "@absolutejs/sync/client";
 export type ExpoSyncBridgeHostOptions = {
+  synthetic: true;
   store: SyncLocalStore;
   namespace: string;
   /** Maximum time one WebView may hold an atomic transaction. Defaults to 8s. */
@@ -98,11 +99,16 @@ const rollbackMarker = Symbol("expo-sync-bridge-rollback");
  * typed persistence contract and never accepts a namespace from page code.
  */
 export const createExpoSyncBridgeHost = ({
+  synthetic,
   store,
   namespace,
   transactionTimeoutMs = 8_000,
   createId,
 }: ExpoSyncBridgeHostOptions) => {
+  if (synthetic !== true)
+    throw new Error(
+      "Raw storage bridge requires an explicit synthetic fixture",
+    );
   if (!namespace || namespace.length > 512)
     throw new TypeError("Expo Sync bridge namespace is invalid.");
   if (
@@ -533,3 +539,4 @@ export const createExpoSyncSocketBridgeHost = ({
     },
   };
 };
+export * from "./managed";

@@ -12,6 +12,7 @@ import {
 
 test("WebView proxy preserves native-owned atomicity for one authenticated principal", async () => {
   const host = createExpoSyncBridgeHost({
+    synthetic: true,
     createId: () => "client-transaction",
     namespace: "principal-a",
     store: createMemorySyncLocalStore(),
@@ -20,7 +21,7 @@ test("WebView proxy preserves native-owned atomicity for one authenticated princ
     on: () => () => undefined,
     request: host.request,
   };
-  const store = createExpoSyncBridgeLocalStore({ provider });
+  const store = createExpoSyncBridgeLocalStore({ synthetic: true, provider });
   await store.transaction(
     "untrusted-page-namespace",
     "readwrite",

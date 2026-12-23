@@ -21,6 +21,7 @@ export type AbsoluteExpoSyncBridgeProvider = {
 };
 
 export type ExpoSyncBridgeLocalStoreOptions = {
+  synthetic: true;
   provider: AbsoluteExpoSyncBridgeProvider;
   storageSchema?: SyncLocalStoreSchemaInput;
 };
@@ -49,9 +50,14 @@ const nullable = <T>(value: unknown): T | undefined =>
  * selected when the host was created is authoritative.
  */
 export const createExpoSyncBridgeLocalStore = ({
+  synthetic,
   provider,
   storageSchema = { version: 1 },
 }: ExpoSyncBridgeLocalStoreOptions): SyncLocalStore => {
+  if (synthetic !== true)
+    throw new Error(
+      "Raw storage bridge requires an explicit synthetic fixture",
+    );
   const policy = resolveSyncLocalDataPolicy(storageSchema);
   const transaction = async <T>(
     _namespace: string,
@@ -390,3 +396,67 @@ export const createExpoSyncBridgeWebSocket = (
 
   return ExpoBridgeWebSocket as unknown as typeof WebSocket;
 };
+
+/** One instance per document. Native code supplies the actual frame identity. */
+export function createExpoSyncPageClient(transport: {
+  request(message: {
+    kind: "read" | "mutate" | "subscribe" | "unsubscribe";
+    name: string;
+    args?: unknown;
+  }): Promise<unknown>;
+  onEvent(
+    listener: (event: {
+      name: string;
+      state: "update" | "closed";
+      value?: unknown;
+    }) => void,
+  ): () => void;
+}) {
+  const listeners = new Map<string, (value: unknown) => void>();
+  const off = transport.onEvent((event) => {
+    const listener = listeners.get(event.name);
+    if (event.state === "closed") listeners.delete(event.name);
+    listener?.(event.state === "closed" ? undefined : event.value);
+  });
+  let closed = false;
+  function send(
+    kind: "read" | "mutate" | "subscribe" | "unsubscribe",
+    name: string,
+    args?: unknown,
+  ) {
+    if (closed) throw Error("Page closed");
+    return transport.request({ kind, name, args });
+  }
+  return {
+    read: (name: string, args?: unknown) => send("read", name, args),
+    mutate: (name: string, args?: unknown) => send("mutate", name, args),
+    async subscribe(
+      name: string,
+      listener: (value: unknown) => void,
+      args?: unknown,
+    ) {
+      if (listeners.has(name)) throw Error("Already subscribed");
+      listeners.set(name, listener);
+      try {
+        await send("subscribe", name, args);
+      } catch (error) {
+        listeners.delete(name);
+        throw error;
+      }
+      return async () => {
+        if (listeners.get(name) === listener) {
+          listeners.delete(name);
+          await send("unsubscribe", name);
+        }
+      };
+    },
+    close() {
+      if (closed) return;
+      for (const name of listeners.keys())
+        void send("unsubscribe", name).catch(() => {});
+      listeners.clear();
+      closed = true;
+      off();
+    },
+  };
+}

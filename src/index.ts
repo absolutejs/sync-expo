@@ -1,3 +1,8 @@
+import {
+  runHeadlessSync,
+  type RunHeadlessSyncOptions,
+  type SyncSession,
+} from "@absolutejs/sync/client";
 import type { SyncClient } from "@absolutejs/sync/client";
 import type {
   SyncLocalProtectionProvider,
@@ -255,14 +260,30 @@ const requireTaskName = (taskName: string) => {
 /** Define the task at module scope before registering it during app startup. */
 export const defineExpoSyncBackgroundTask = (
   taskName: string,
-  run: () => Promise<unknown>,
+  open: () => Promise<
+    Omit<
+      RunHeadlessSyncOptions,
+      "store" | "namespace" | "synthetic" | "session"
+    > & { session: SyncSession }
+  >,
   dependencies = backgroundDependencies(),
 ) => {
   requireTaskName(taskName);
   if (dependencies.taskManager.isTaskDefined(taskName)) return;
   dependencies.taskManager.defineTask(taskName, async () => {
     try {
-      await run();
+      const { session, ...options } = await open();
+      try {
+        await runHeadlessSync({
+          ...options,
+          session,
+          store: session.store,
+          namespace: session.namespace,
+          synthetic: undefined,
+        });
+      } finally {
+        session.close();
+      }
 
       return dependencies.backgroundTask.Success;
     } catch {

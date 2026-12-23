@@ -5,6 +5,30 @@
 		{
 			"changes": [
 				{
+					"kind": "breaking",
+					"migration": {
+						"manual": true,
+						"instruction": "Require Sync 4.7.1, retire raw page storage, quarantine old work and open a fresh verified handle per wake."
+					},
+					"summary": "Guard native Sync sessions and expose authorized reads, queued mutations and live updates to trusted WebViews.",
+					"symbols": [
+						"createExpoSyncBridgeHost",
+						"createExpoSyncBridgeLocalStore",
+						"defineExpoSyncBackgroundTask",
+						"ExpoSyncBridgeHostOptions",
+						"ExpoSyncBridgeLocalStoreOptions",
+						"createExpoManagedSyncBridge",
+						"createExpoSyncPageClient",
+						"ExpoManagedBridgeOptions"
+					]
+				}
+			],
+			"date": "2026-12-23",
+			"version": "0.1.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Expose a contract 2 package manifest for discovery by developers, agent catalogs and Doctor."
 				}
