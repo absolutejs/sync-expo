@@ -5,10 +5,20 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline sync-expo diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "breaking",
 					"migration": {
-						"manual": true,
-						"instruction": "Require Sync 4.7.1, retire raw page storage, quarantine old work and open a fresh verified handle per wake."
+						"instruction": "Require Sync 4.7.1, retire raw page storage, quarantine old work and open a fresh verified handle per wake.",
+						"manual": true
 					},
 					"summary": "Guard native Sync sessions and expose authorized reads, queued mutations and live updates to trusted WebViews.",
 					"symbols": [
